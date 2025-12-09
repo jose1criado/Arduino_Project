@@ -1,0 +1,71 @@
+//Codigo con funciones
+#include <Servo.h>
+
+Servo servoEntrada;
+Servo servoSalida;
+
+const int botonEntrada = 2;
+const int botonSalida = 3;
+const int ledVerde = 4;
+const int ledRojo = 5;
+int coches = 0;
+const int maxCoches = 5;
+
+void entradaCoche() {
+  if (digitalRead(botonEntrada) == LOW) {
+    if (coches < maxCoches) {
+      coches++;
+      Serial.print("ENTRA coche. Ahora hay: ");
+      Serial.println(coches);
+      servoEntrada.write(90);
+      delay(6000);
+      servoEntrada.write(0);
+    } else {
+      Serial.println("PARKING COMPLETO → NO SE ABRE LA BARRERA");
+    }
+    delay(300);
+  }
+}
+
+void salidaCoche() {
+  if (digitalRead(botonSalida) == LOW) {
+    if (coches > 0) coches--;
+    Serial.print("SALE coche. Ahora hay: ");
+    Serial.println(coches);
+    servoSalida.write(90);
+    delay(6000);
+    servoSalida.write(0);
+    delay(300);
+  }
+}
+
+void actualizarLeds() {
+  if (coches < maxCoches) {
+    digitalWrite(ledVerde, HIGH);
+    digitalWrite(ledRojo, LOW);
+  } else {
+    digitalWrite(ledVerde, LOW);
+    digitalWrite(ledRojo, HIGH);
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(botonEntrada, INPUT_PULLUP);
+  pinMode(botonSalida, INPUT_PULLUP);
+  pinMode(ledVerde, OUTPUT);
+  pinMode(ledRojo, OUTPUT);
+  digitalWrite(ledVerde, LOW);
+  digitalWrite(ledRojo, LOW);
+  servoEntrada.attach(9);
+  servoSalida.attach(10);
+  servoEntrada.write(0);
+  servoSalida.write(0);
+}
+
+void loop() {
+  entradaCoche();
+  salidaCoche();
+  actualizarLeds();
+  delay(50);
+}
